@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สรุปยอดขายและค่า GP Delivery — GUGU Chicken บางกรวย-ไทรน้อย</title>
+<link rel="icon" type="image/png" href="assets/gugu-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --font-anthropic-sans: Prompt, system-ui, sans-serif; --font-anthropic-serif: Prompt, system-ui, sans-serif;
+    --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 18px; --cds-font-size-title: 28px;
+    --cds-font-weight-medium: 600;
+    --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 20px; --cds-gap-xl: 28px;
+    --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 20px; --cds-radius: 10px;
+    --cds-surface-popover: #fff; --cds-border: #e2d8d0; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12);
+    --cds-text-secondary: #675f59; --color-fg: #303030;
+  }
+  body { margin: 0; background: #f5efeb; }
+  #dash-root { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  .dash-skeleton { color: transparent; }
+  .gd .gd-foot { font-size: 12px; color: #675f59; text-align: center; }
+</style>
+<script>
+(function () {
+  const sources = { delivery_daily: [{"date": "2026-12-02", "status": "open", "store_total_sales": "27104.0", "grab": "198.0", "line_man": "936.0", "shopeefood": "617.0", "delivery_sales": "1751.0", "delivery_bills": "5"}, {"date": "2026-12-03", "status": "open", "store_total_sales": "33502.0", "grab": "1548.0", "line_man": "5653.0", "shopeefood": "1278.0", "delivery_sales": "8479.0", "delivery_bills": "31"}, {"date": "2026-12-04", "status": "open", "store_total_sales": "31639.0", "grab": "1486.0", "line_man": "3032.0", "shopeefood": "1592.0", "delivery_sales": "6110.0", "delivery_bills": "22"}, {"date": "2026-12-05", "status": "open", "store_total_sales": "29030.0", "grab": "1184.0", "line_man": "4777.0", "shopeefood": "3170.0", "delivery_sales": "9131.0", "delivery_bills": "27"}, {"date": "2026-12-06", "status": "open", "store_total_sales": "28912.0", "grab": "666.0", "line_man": "6811.0", "shopeefood": "1055.0", "delivery_sales": "8532.0", "delivery_bills": "31"}, {"date": "2026-12-07", "status": "open", "store_total_sales": "27128.3", "grab": "1079.0", "line_man": "2448.0", "shopeefood": "2516.0", "delivery_sales": "6043.0", "delivery_bills": "22"}, {"date": "2026-12-08", "status": "open", "store_total_sales": "21664.1", "grab": "2608.0", "line_man": "3621.0", "shopeefood": "940.0", "delivery_sales": "7169.0", "delivery_bills": "24"}, {"date": "2026-12-09", "status": "open", "store_total_sales": "19668.0", "grab": "498.0", "line_man": "4071.0", "shopeefood": "986.0", "delivery_sales": "5555.0", "delivery_bills": "16"}, {"date": "2026-12-10", "status": "open", "store_total_sales": "24901.6", "grab": "1468.0", "line_man": "4229.0", "shopeefood": "3454.0", "delivery_sales": "9151.0", "delivery_bills": "29"}, {"date": "2026-12-11", "status": "open", "store_total_sales": "13498.45", "grab": "1004.0", "line_man": "3407.0", "shopeefood": "1074.0", "delivery_sales": "5485.0", "delivery_bills": "20"}, {"date": "2026-12-12", "status": "open", "store_total_sales": "22877.9", "grab": "1716.0", "line_man": "6393.0", "shopeefood": "1682.0", "delivery_sales": "9791.0", "delivery_bills": "30"}, {"date": "2026-12-13", "status": "open", "store_total_sales": "19245.0", "grab": "1607.0", "line_man": "1761.0", "shopeefood": "1874.0", "delivery_sales": "5242.0", "delivery_bills": "19"}, {"date": "2026-12-14", "status": "closed", "store_total_sales": null, "grab": null, "line_man": null, "shopeefood": null, "delivery_sales": null, "delivery_bills": null}, {"date": "2026-12-15", "status": "open", "store_total_sales": "17983.5", "grab": "3107.0", "line_man": "3911.0", "shopeefood": "1717.0", "delivery_sales": "8735.0", "delivery_bills": "27"}, {"date": "2026-12-16", "status": "open", "store_total_sales": "20720.15", "grab": "1518.0", "line_man": "3955.0", "shopeefood": "2227.0", "delivery_sales": "7700.0", "delivery_bills": "24"}, {"date": "2026-12-17", "status": "open", "store_total_sales": "12471.0", "grab": "468.0", "line_man": "4533.0", "shopeefood": "1328.0", "delivery_sales": "6329.0", "delivery_bills": "20"}, {"date": "2026-12-18", "status": "open", "store_total_sales": "16133.15", "grab": "1991.0", "line_man": "5153.0", "shopeefood": "1355.0", "delivery_sales": "8499.0", "delivery_bills": "23"}, {"date": "2026-12-19", "status": "open", "store_total_sales": "17687.4", "grab": "318.0", "line_man": "1915.0", "shopeefood": "0.0", "delivery_sales": "2233.0", "delivery_bills": "7"}, {"date": "2026-12-20", "status": "open", "store_total_sales": "16135.0", "grab": "1962.0", "line_man": "4906.0", "shopeefood": "1380.0", "delivery_sales": "8248.0", "delivery_bills": "25"}] };
+  const calcs = {}, draws = [], onData = [];
+  let params = { gp: 30 };
+  const q = new URLSearchParams(location.search);
+  if (q.has('gp')) params.gp = +q.get('gp');
+  function data(id) {
+    if (sources[id]) return { status: 'ok', data: sources[id], columns: Object.keys(sources[id][0] || {}) };
+    const c = calcs[id];
+    if (!c) return { status: 'missing', data: [] };
+    try { return { status: 'ok', data: c.fn(...c.inputs.map((i) => data(i).data)) }; }
+    catch (e) { console.error(e); return { status: 'error', data: null, message: String(e) }; }
+  }
+  function runAll() {
+    onData.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+    draws.forEach(([name, fn]) => document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
+      try { fn(el); } catch (e) { console.error(e); }
+      el.classList.remove('dash-skeleton');
+    }));
+  }
+  window.dash = {
+    data, params: () => ({ ...params }),
+    setParams(o) { params = { ...params, ...o }; runAll(); },
+    resetParams() { params = { gp: 30 }; runAll(); },
+    calc(id, spec) { calcs[id] = spec; },
+    loader() {},
+    onData(fn) { onData.push(fn); },
+    draw(name, fn) {
+      if (typeof fn !== 'function') { draws.filter((d) => d[0] === name).forEach(([n, f]) => document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => f(el))); return; }
+      draws.push([name, fn]);
+    },
+    colors: ['var(--gg-red)', 'var(--gg-green)', 'var(--gg-slate)'],
+    refresh() {}, setLink() {}
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    runAll();
+    let w = window.innerWidth, t;
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (window.innerWidth !== w) { w = window.innerWidth; runAll(); } }, 120); });
+  });
+})();
+</script>
+</head>
+<body>
+<div id="dash-root">
+<style>
+  .gd {
+    --gg-bg: light-dark(#f5efeb, #1e1b1a); --gg-card: light-dark(#fbf8f5, #2a2624); --gg-ink: light-dark(#303030, #f5efeb);
+    --gg-muted: light-dark(#675f59, #b9aea6); --gg-line: light-dark(#e2d8d0, #3e3835); --gg-red: light-dark(#d71921, #f0484f);
+    --gg-slate: light-dark(#577c8e, #8fb0c0); --gg-green: light-dark(#0c4227, #4f9a72); --gg-grid: light-dark(#e9e0d9, #36302d);
+    font-family: var(--font-anthropic-sans); color: var(--gg-ink); background: var(--gg-bg);
+    border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-lg);
+  }
+  .gd .gd-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--cds-gap-sm); border-bottom: 3px solid var(--gg-red); padding-bottom: var(--cds-pad-md); }
+  .gd .gd-logo { width: min(440px, 100%); height: auto; display: block; margin: 0 auto; border-radius: var(--cds-radius); }
+  .gd .gd-head-t { min-width: 0; }
+  .gd h1 { font-weight: 700; font-size: var(--cds-font-size-title); margin: 0; line-height: 1.25; color: var(--gg-red); }
+  .gd h2 { font-size: var(--cds-font-size-heading); font-weight: 700; margin: 0 0 var(--cds-gap-xs); color: var(--gg-ink); }
+  .gd .gd-sub { color: var(--gg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+  .gd .gd-lead { font-size: var(--cds-font-size-body); line-height: 1.75; margin: 0; max-width: 64em; }
+  .gd .gd-lead b { font-variant-numeric: tabular-nums; }
+  .gd .gd-note { border-left: 4px solid var(--gg-red); background: var(--gg-card); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); color: var(--gg-muted); }
+  .gd .gd-note strong { color: var(--gg-red); }
+  .gd .gd-card { background: var(--gg-card); border: 1px solid var(--gg-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .gd .gd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); }
+  .gd .gd-kpi { border-top: 5px solid var(--gg-slate); }
+  .gd .gd-kpi.k2 { border-top-color: var(--gg-green); }
+  .gd .gd-kpi.k3 { border-top-color: var(--gg-red); }
+  .gd .gd-kpi.k4 { border-top-color: var(--gg-ink); }
+  .gd .gd-kpi-label { font-size: var(--cds-font-size-caption); color: var(--gg-muted); font-weight: 700; }
+  .gd .gd-kpi-label .gd-no { display: inline-flex; width: 1.5em; height: 1.5em; align-items: center; justify-content: center; border-radius: 50%; background: var(--gg-red); color: #fff; margin-right: 6px; font-size: 0.85em; }
+  .gd .gd-kpi-val { font-weight: 700; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); white-space: nowrap; }
+  .gd .gd-kpi.k3 .gd-kpi-val { color: var(--gg-red); }
+  .gd .gd-kpi-foot { font-size: var(--cds-font-size-caption); color: var(--gg-muted); margin-top: var(--cds-gap-xs); line-height: 1.6; }
+  .gd .gd-kpi-foot b { color: var(--gg-ink); font-variant-numeric: tabular-nums; }
+  .gd .gd-cap { font-size: var(--cds-font-size-caption); color: var(--gg-muted); margin: 0 0 var(--cds-gap-md); }
+  .gd .gd-tw { overflow-x: auto; }
+  .gd table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .gd th, .gd td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--gg-line); text-align: right; white-space: nowrap; }
+  .gd thead th { color: #fff; background: var(--gg-red); font-weight: 700; }
+  .gd thead th:first-child { border-top-left-radius: 6px; }
+  .gd thead th:last-child { border-top-right-radius: 6px; }
+  .gd th:first-child, .gd td:first-child { text-align: left; }
+  .gd td.gd-gp { color: var(--gg-red); }
+  .gd tr.gd-closed td { color: var(--gg-muted); font-style: italic; background: var(--gg-bg); }
+  .gd tfoot td { font-weight: 700; border-bottom: none; border-top: 2px solid var(--gg-ink); }
+  .gd .gd-chart { position: relative; min-height: 280px; }
+  .gd .gd-chart svg { display: block; width: 100%; overflow: visible; }
+  .gd .gd-chart text { font-family: var(--font-anthropic-sans); }
+  .gd .gd-chart .tick text { fill: var(--gg-muted); font-size: var(--cds-font-size-caption); }
+  .gd .gd-chart .tick line { stroke: var(--gg-grid); }
+  .gd .gd-chart .domain { stroke: var(--gg-line); }
+  .gd .gd-small { min-height: 170px; }
+  .gd .gd-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--gg-muted); margin-bottom: var(--cds-gap-sm); }
+  .gd .gd-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .gd .gd-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); color: var(--color-fg); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 3; font-variant-numeric: tabular-nums; }
+  .gd .gd-tip div { display: flex; justify-content: space-between; gap: var(--cds-gap-md); }
+  .gd .gd-tip div span:first-child { color: var(--cds-text-secondary); }
+  .gd .gd-tip .gd-tip-h { font-weight: 700; margin-bottom: 2px; }
+  .gd .gd-err { color: var(--gg-red); font-size: var(--cds-font-size-caption); }
+  .gd .gd-ctl { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .gd .gd-ctl-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-xs); }
+  .gd .gd-ctl-row label, .gd .gd-ctl-lbl { font-size: var(--cds-font-size-caption); color: var(--gg-muted); font-weight: 700; margin-right: var(--cds-gap-xs); }
+  .gd .gd-tb { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-md); border-radius: 999px; border: 1px solid var(--gg-line); background: var(--gg-card); color: var(--gg-ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .gd .gd-tb[aria-pressed="true"] { background: var(--gg-red); color: #fff; border-color: var(--gg-red); }
+  .gd .gd-tb:focus-visible, .gd .gd-range:focus-visible { outline: 2px solid var(--gg-red); outline-offset: 2px; }
+  .gd .gd-range { flex: 1 1 200px; max-width: 360px; accent-color: var(--gg-red); }
+  .gd .gd-rate-big { font-weight: 700; font-size: var(--cds-font-size-heading); color: var(--gg-red); font-variant-numeric: tabular-nums; min-width: 4.5em; }
+  .gd tr.gd-sel td { background: color-mix(in srgb, var(--gg-red) 10%, transparent); font-weight: 700; }
+  .gd details { font-size: var(--cds-font-size-caption); color: var(--gg-muted); }
+  .gd details summary { cursor: pointer; color: var(--gg-ink); }
+  .gd details ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; line-height: 1.7; }
+</style>
+
+<div class="gd" lang="th" data-read>
+  <header class="gd-head" id="top">
+    <img class="gd-logo" src="assets/gugu-logo.png" alt="GUGU Chicken — Korean Crispy Chicken">
+    <div class="gd-head-t">
+      <h1>สรุปยอดขายและค่า GP Delivery</h1>
+      <p class="gd-sub">GUGU Chicken สาขาบางกรวย-ไทรน้อย · ช่วง <span data-draw="range" data-source="delivery_daily" class="dash-skeleton">—</span> · หัก GP แอปเดลิเวอรี่ <span data-draw="rate">—</span></p>
+    </div>
+  </header>
+
+  <p class="gd-lead">ยอดขายรวมทุกช่องทาง <b data-draw="kv" data-source="kpi" data-field="store_total" data-row="0" class="dash-skeleton">—</b> บาท ในจำนวนนี้เป็นยอด Delivery <b data-draw="kv" data-source="kpi" data-field="delivery" data-row="0" class="dash-skeleton">—</b> บาท (<b data-draw="kv" data-fmt="pct" data-source="kpi" data-field="share" data-row="0" class="dash-skeleton">—</b>) เมื่อหัก GP <b data-draw="rate">—</b> จะเสียค่า GP ให้แอป <b data-draw="kv" data-source="kpi" data-field="gp" data-row="0" class="dash-skeleton">—</b> บาท ร้านได้รับจาก Delivery จริง <b data-draw="kv" data-source="kpi" data-field="delivery_net" data-row="0" class="dash-skeleton">—</b> บาท และยอดขายรวมหลังหัก GP เหลือ <b data-draw="kv" data-source="kpi" data-field="store_after_gp" data-row="0" class="dash-skeleton">—</b> บาท</p>
+  <div class="gd-note"><strong>หมายเหตุ:</strong> <span data-draw="closed" data-source="kpi" data-field="closed_list" data-row="0">—</span></div>
+
+  <section class="gd-card gd-ctl" id="gp-control">
+    <h2>เลือกอัตราหัก GP (30% – 32.1%)</h2>
+    <div class="gd-ctl-row" role="group" aria-label="อัตรา GP ที่ใช้บ่อย">
+      <span class="gd-ctl-lbl">ระดับ</span>
+      <button type="button" class="gd-tb" data-gp="30" aria-pressed="false">30.0%</button>
+      <button type="button" class="gd-tb" data-gp="30.5" aria-pressed="false">30.5%</button>
+      <button type="button" class="gd-tb" data-gp="31" aria-pressed="false">31.0%</button>
+      <button type="button" class="gd-tb" data-gp="31.5" aria-pressed="false">31.5%</button>
+      <button type="button" class="gd-tb" data-gp="32" aria-pressed="false">32.0%</button>
+      <button type="button" class="gd-tb" data-gp="32.1" aria-pressed="false">32.1%</button>
+    </div>
+    <div class="gd-ctl-row">
+      <label for="gp-range">ปรับละเอียดทีละ 0.1%</label>
+      <input type="range" id="gp-range" class="gd-range" min="30" max="32.1" step="0.1" value="30" aria-label="อัตรา GP">
+      <span class="gd-rate-big" data-draw="rate">—</span>
+    </div>
+    <p class="gd-cap" style="margin:0">ตัวเลขทุกส่วนของหน้าคำนวณตามอัตราที่เลือก</p>
+  </section>
+
+  <section class="gd-kpis" id="kpis">
+    <div class="gd-card gd-kpi k1" id="kpi-store" data-embeddable>
+      <div class="gd-kpi-label"><span class="gd-no">1</span>ยอดขายรวมทุกช่องทาง (บาท)</div>
+      <div class="gd-kpi-val" data-draw="kv" data-source="kpi" data-field="store_total" data-row="0">—</div>
+      <div class="gd-kpi-foot">หน้าร้าน + ซื้อกลับ <b data-draw="kv" data-source="kpi" data-field="instore" data-row="0">—</b><br>เฉลี่ย <b data-draw="kv" data-source="kpi" data-field="store_avg" data-row="0">—</b> บาท/วัน</div>
+    </div>
+    <div class="gd-card gd-kpi k2" id="kpi-delivery" data-embeddable>
+      <div class="gd-kpi-label"><span class="gd-no">2</span>ยอดขาย Delivery (บาท)</div>
+      <div class="gd-kpi-val" data-draw="kv" data-source="kpi" data-field="delivery" data-row="0">—</div>
+      <div class="gd-kpi-foot"><b data-draw="kv" data-fmt="pct" data-source="kpi" data-field="share" data-row="0">—</b> ของยอดขายรวม · <b data-draw="kv" data-source="kpi" data-field="bills" data-row="0">—</b> บิล<br>Grab, LINE MAN, ShopeeFood</div>
+    </div>
+    <div class="gd-card gd-kpi k3" id="kpi-gp" data-embeddable>
+      <div class="gd-kpi-label"><span class="gd-no">3</span>หัก GP แอปเดลิเวอรี่ <span data-draw="rate">—</span> (บาท)</div>
+      <div class="gd-kpi-val" data-draw="kv" data-source="kpi" data-field="gp" data-row="0">—</div>
+      <div class="gd-kpi-foot">Delivery หลังหัก GP <b data-draw="kv" data-source="kpi" data-field="delivery_net" data-row="0">—</b><br>เฉลี่ยค่า GP <b data-draw="kv" data-source="kpi" data-field="gp_avg" data-row="0">—</b> บาท/วัน</div>
+    </div>
+    <div class="gd-card gd-kpi k4" id="kpi-after" data-embeddable>
+      <div class="gd-kpi-label">ยอดขายรวมหลังหัก GP (บาท)</div>
+      <div class="gd-kpi-val" data-draw="kv" data-source="kpi" data-field="store_after_gp" data-row="0">—</div>
+      <div class="gd-kpi-foot">ค่า GP คิดเป็น <b data-draw="kv" data-fmt="pct" data-source="kpi" data-field="gp_share" data-row="0">—</b> ของยอดขายรวม</div>
+    </div>
+  </section>
+
+  <section class="gd-card" id="gp-levels-card" data-embeddable>
+    <h2>เปรียบเทียบระดับการหัก GP 30% – 32.1%</h2>
+    <p class="gd-cap">ยอดรวมทั้งช่วง หน่วย: บาท · แถวที่เน้นคืออัตราที่เลือก · “เพิ่มจาก 30%” = ค่า GP ที่จ่ายเพิ่มเมื่อเทียบกับ 30%</p>
+    <div class="gd-tw">
+      <table data-source="gp_levels" data-row-key="rate" id="gp-levels">
+        <thead><tr>
+          <th data-field="rate">อัตรา GP</th>
+          <th data-field="gp">ค่า GP</th>
+          <th data-field="vs_base">เพิ่มจาก 30%</th>
+          <th data-field="gp_avg">ค่า GP เฉลี่ย/วัน</th>
+          <th data-field="delivery_net">Delivery หลังหัก GP</th>
+          <th data-field="store_after_gp">ยอดรวมหลังหัก GP</th>
+        </tr></thead>
+        <tbody data-draw="gp-levels"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="gd-card" id="daily-chart-card" data-embeddable>
+    <h2>ยอดขายรายวัน: หน้าร้าน, Delivery หลังหัก GP และค่า GP</h2>
+    <div class="gd-legend">
+      <span><i style="background: var(--gg-slate)"></i>หน้าร้าน + ซื้อกลับ</span>
+      <span><i style="background: var(--gg-green)"></i>Delivery หลังหัก GP</span>
+      <span><i style="background: var(--gg-red)"></i>ค่า GP <span data-draw="rate">—</span></span>
+      <span>“หยุด” = ร้านปิด ไม่มีข้อมูลขาย</span>
+    </div>
+    <div class="gd-chart" data-draw="daily-chart" data-source="delivery_daily daily_gp" role="img" aria-label="ยอดขายรายวัน แบ่งเป็นยอดหน้าร้าน ยอด Delivery หลังหัก GP และค่า GP"></div>
+  </section>
+
+  <section class="gd-card" id="daily-table-card" data-embeddable>
+    <h2>ตารางรายวัน</h2>
+    <p class="gd-cap">หน่วย: บาท · ยอดเป็นยอดขายสุทธิหลังส่วนลด · GP คิดตามอัตราที่เลือกจากยอด Delivery ปัดเป็นบาท</p>
+    <div class="gd-tw">
+      <table data-source="delivery_daily" data-row-key="date" id="daily-table">
+        <thead><tr>
+          <th data-field="date">วันที่</th>
+          <th data-field="store_total_sales">1. ยอดขายทุกช่องทาง</th>
+          <th data-field="delivery_sales">2. ยอด Delivery</th>
+          <th data-source="daily_gp" data-field="share">% Delivery</th>
+          <th data-source="daily_gp" data-field="gp">3. GP <span data-draw="rate">—</span></th>
+          <th data-source="daily_gp" data-field="delivery_net">Delivery หลังหัก GP</th>
+          <th data-source="daily_gp" data-field="store_after_gp">ยอดรวมหลังหัก GP</th>
+        </tr></thead>
+        <tbody data-draw="daily-table"></tbody>
+        <tfoot data-draw="daily-foot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="gd-card" id="platform-card" data-embeddable>
+    <h2>Delivery แยกตามแอป และค่า GP <span data-draw="rate">—</span></h2>
+    <p class="gd-cap">รวมทั้งช่วง · แถบเขียว = ร้านได้รับ, แถบแดง = ค่า GP</p>
+    <div class="gd-chart gd-small" data-draw="platform-chart" data-source="platforms" role="img" aria-label="ยอด Delivery ของ Grab, LINE MAN และ ShopeeFood พร้อมค่า GP"></div>
+  </section>
+
+  <details id="defs">
+    <summary>ที่มาและนิยามของตัวเลข</summary>
+    <ul>
+      <li>ที่มา: รายงาน Daily Sales จากระบบ POS สาขาบางกรวย-ไทรน้อย</li>
+      <li>ยอดขายรวมทุกช่องทาง = ยอดขายสุทธิ (Total Sales หลังส่วนลด) ของทานที่ร้าน ซื้อกลับบ้าน และ Delivery</li>
+      <li>ยอด Delivery = ยอดรับชำระผ่าน Grab, LINE MAN และ ShopeeFood (หลังส่วนลด)</li>
+      <li>ค่า GP = ยอด Delivery × อัตรา GP ที่เลือก (30% – 32.1%) ปัดเป็นบาท · Delivery หลังหัก GP = ยอด Delivery − ค่า GP · ยอดรวมหลังหัก GP = ยอดขายรวม − ค่า GP</li>
+      <li>วันที่ไม่มีข้อมูลขายในช่วงคือวันที่ร้านปิด ไม่นำมาคิดในยอดรวมและค่าเฉลี่ย</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  dash.calc('kpi', {
+    inputs: ['delivery_daily'],
+    title: 'สรุปยอดขายและค่า GP ทั้งช่วง',
+    description: 'ยอดขายทุกช่องทาง ยอด Delivery และค่า GP ตามอัตราที่เลือก (30–32.1%) รวมทุกวันที่เปิดร้าน',
+    fn: (days) => {
+      const GP = Math.min(32.1, Math.max(30, +dash.params().gp || 30)) / 100;
+      const num = (v) => (v == null || v === '' ? 0 : +v);
+      const open = days.filter((r) => r.status === 'open');
+      const store = open.reduce((s, r) => s + num(r.store_total_sales), 0);
+      const delivery = open.reduce((s, r) => s + num(r.delivery_sales), 0);
+      const bills = open.reduce((s, r) => s + num(r.delivery_bills), 0);
+      const gp = Math.round(delivery * GP);
+      const closed = days.filter((r) => r.status === 'closed').map((r) => r.date);
+      return [{
+        store_total: Math.round(store),
+        instore: Math.round(store - delivery),
+        store_avg: Math.round(store / open.length),
+        delivery: Math.round(delivery),
+        share: delivery / store,
+        bills,
+        gp,
+        gp_avg: Math.round(gp / open.length),
+        delivery_net: Math.round(delivery) - gp,
+        store_after_gp: Math.round(store) - gp,
+        gp_share: gp / store,
+        open_days: open.length,
+        closed_list: closed.join(', ')
+      }];
+    }
+  });
+
+  dash.calc('daily_gp', {
+    inputs: ['delivery_daily'],
+    title: 'ค่า GP รายวัน',
+    description: 'ต่อวันที่เปิดร้าน: สัดส่วน Delivery, ค่า GP = Delivery × อัตราที่เลือก, Delivery หลังหัก GP และยอดรวมหลังหัก GP',
+    fn: (days) => days.filter((r) => r.status === 'open').map((r) => {
+      const GP = Math.min(32.1, Math.max(30, +dash.params().gp || 30)) / 100;
+      const store = +r.store_total_sales, d = +r.delivery_sales, gp = Math.round(d * GP);
+      return { date: r.date, share: d / store, gp, delivery_net: d - gp, store_after_gp: Math.round(store - gp), instore: Math.round(store - d) };
+    })
+  });
+
+  dash.calc('platforms', {
+    inputs: ['delivery_daily'],
+    title: 'Delivery แยกตามแอป',
+    description: 'ยอดรวมทั้งช่วงของแต่ละแอป ค่า GP ตามอัตราที่เลือก และยอดที่ร้านได้รับ',
+    fn: (days) => {
+      const GP = Math.min(32.1, Math.max(30, +dash.params().gp || 30)) / 100;
+      const open = days.filter((r) => r.status === 'open');
+      const cols = [['LINE MAN', 'line_man'], ['ShopeeFood', 'shopeefood'], ['Grab', 'grab']];
+      const sums = cols.map(([platform, k]) => ({ platform, sales: open.reduce((s, r) => s + (r[k] === '' || r[k] == null ? 0 : +r[k]), 0) }));
+      const total = sums.reduce((s, x) => s + x.sales, 0);
+      return sums.map((x) => { const gp = Math.round(x.sales * GP); return { platform: x.platform, sales: Math.round(x.sales), share: x.sales / total, gp, net: Math.round(x.sales) - gp }; });
+    }
+  });
+
+  dash.calc('gp_levels', {
+    inputs: ['delivery_daily'],
+    title: 'เปรียบเทียบระดับ GP 30–32.1%',
+    description: 'ค่า GP และยอดคงเหลือทั้งช่วง ที่อัตรา 30.0, 30.5, 31.0, 31.5, 32.0 และ 32.1%',
+    fn: (days) => {
+      const open = days.filter((r) => r.status === 'open');
+      const num = (v) => (v == null || v === '' ? 0 : +v);
+      const store = Math.round(open.reduce((s, r) => s + num(r.store_total_sales), 0));
+      const del = Math.round(open.reduce((s, r) => s + num(r.delivery_sales), 0));
+      const base = Math.round(del * 0.30);
+      return [30, 30.5, 31, 31.5, 32, 32.1].map((p) => {
+        const gp = Math.round(del * p / 100);
+        return { rate: p.toFixed(1) + '%', pct: p, gp, vs_base: gp - base, gp_avg: Math.round(gp / open.length), delivery_net: del - gp, store_after_gp: store - gp };
+      });
+    }
+  });
+</script>
+
+<script>
+  const fB = d3.format(',.0f');
+  const fP = d3.format('.1%');
+  const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const TH_MF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  const TH_W = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+  const pd = (s) => { const [y, m, d] = s.split('-').map(Number); return { y, m, d, w: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }; };
+  const thDate = (s) => { const x = pd(s); return `${TH_W[x.w]} ${x.d} ${TH_M[x.m - 1]}`; };
+  const thLong = (s) => { const x = pd(s); return `${x.d} ${TH_MF[x.m - 1]} ${x.y + 543}`; };
+  const unskel = (el) => el.classList.remove('dash-skeleton');
+  const gpPct = () => Math.min(32.1, Math.max(30, +dash.params().gp || 30));
+  const fR = (v) => v.toFixed(1) + '%';
+  const syncCtl = () => {
+    const p = gpPct();
+    document.querySelectorAll('.gd-tb[data-gp]').forEach((b) => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.gp - p) < 1e-9)));
+    document.querySelectorAll('#gp-range').forEach((r) => { r.value = String(p); });
+  };
+  document.querySelectorAll('.gd-tb[data-gp]').forEach((b) => b.addEventListener('click', () => dash.setParams({ gp: +b.dataset.gp })));
+  document.querySelectorAll('#gp-range').forEach((r) => r.addEventListener('input', () => dash.setParams({ gp: Math.round(+r.value * 10) / 10 })));
+  dash.onData(syncCtl);
+
+  dash.draw('rate', (el) => { el.textContent = fR(gpPct()); });
+
+  dash.draw('gp-levels', (tb) => {
+    const r = dash.data('gp_levels');
+    tb.replaceChildren();
+    if (r.status === 'error') { const tr = tb.insertRow(); const c = tr.insertCell(); c.colSpan = 6; c.className = 'gd-err'; c.textContent = 'โหลดข้อมูลไม่สำเร็จ'; return; }
+    if (r.status !== 'ok' || !r.data) return;
+    const p = gpPct();
+    r.data.forEach((row) => {
+      const tr = tb.insertRow(); tr.dataset.key = row.rate;
+      if (Math.abs(row.pct - p) < 1e-9) tr.className = 'gd-sel';
+      [row.rate, fB(row.gp), row.vs_base ? '+' + fB(row.vs_base) : '—', fB(row.gp_avg), fB(row.delivery_net), fB(row.store_after_gp)].forEach((v, i) => {
+        const c = tr.insertCell(); c.textContent = v; if (i === 1 || i === 2) c.className = 'gd-gp';
+      });
+    });
+  });
+  const C = { slate: 'var(--gg-slate)', green: 'var(--gg-green)', red: 'var(--gg-red)' };
+
+  const makeTip = (wrap) => {
+    const t = document.createElement('div'); t.className = 'gd-tip'; t.hidden = true; wrap.appendChild(t);
+    return {
+      show(title, lines, x, y) {
+        t.replaceChildren();
+        const h = document.createElement('div'); h.className = 'gd-tip-h'; h.textContent = title; t.appendChild(h);
+        lines.forEach(([a, b]) => { const r = document.createElement('div'); const s1 = document.createElement('span'); s1.textContent = a; const s2 = document.createElement('span'); s2.textContent = b; r.append(s1, s2); t.appendChild(r); });
+        t.hidden = false;
+        const W = wrap.clientWidth, tw = t.offsetWidth, th = t.offsetHeight;
+        let left = x + 12; if (left + tw > W) left = Math.max(0, x - tw - 12);
+        t.style.left = left + 'px'; t.style.top = Math.max(0, y - th - 8) + 'px';
+      },
+      hide() { t.hidden = true; }
+    };
+  };
+
+  dash.draw('range', (el) => {
+    const r = dash.data('delivery_daily');
+    if (r.status !== 'ok' || !r.data.length) { el.textContent = '—'; if (r.status !== 'loading') unskel(el); return; }
+    const ds = r.data.map((x) => x.date).sort();
+    el.textContent = `${thLong(ds[0])} – ${thLong(ds[ds.length - 1])}`;
+    unskel(el);
+  });
+
+  dash.draw('kv', (el) => {
+    const r = dash.data('kpi');
+    if (r.status !== 'ok' || !r.data || !r.data.length) { el.textContent = '—'; if (r.status !== 'loading') unskel(el); return; }
+    const v = r.data[0][el.dataset.field];
+    el.textContent = v == null ? '—' : el.dataset.fmt === 'pct' ? fP(v) : fB(v);
+    unskel(el);
+  });
+
+  dash.draw('closed', (el) => {
+    const r = dash.data('kpi');
+    if (r.status !== 'ok' || !r.data || !r.data.length) { el.textContent = '—'; return; }
+    const list = r.data[0].closed_list ? r.data[0].closed_list.split(', ') : [];
+    el.textContent = list.length
+      ? `ร้านปิด ${list.length} วัน คือ ${list.map(thLong).join(', ')} จึงไม่มีข้อมูลขายในวันดังกล่าว และไม่นำมาคิดในยอดรวมหรือค่าเฉลี่ย`
+      : 'ร้านเปิดทุกวันในช่วงนี้';
+  });
+
+  dash.draw('daily-chart', (el) => {
+    const r = dash.data('delivery_daily');
+    if (r.status !== 'ok' || !r.data.length) { el.textContent = r.status === 'error' ? 'โหลดข้อมูลไม่สำเร็จ' : '—'; return; }
+    const rows = r.data.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+    const open = rows.filter((d) => d.status === 'open');
+    const W = el.clientWidth || 600, H = 300, m = { t: 12, r: 8, b: 26, l: 44 };
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'ยอดขายรายวัน แบ่งเป็นหน้าร้าน Delivery หลังหัก GP และค่า GP ' + fR(gpPct()));
+    const x = d3.scaleBand().domain(rows.map((d) => d.date)).range([m.l, W - m.r]).padding(0.22);
+    const y = d3.scaleLinear().domain([0, d3.max(open, (d) => +d.store_total_sales) * 1.05]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(d3.format('~s')))
+      .call((g) => g.select('.domain').remove());
+    const every = x.bandwidth() < 22 ? 2 : 1;
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickFormat((d, i) => (i % every === 0 ? String(pd(d).d) : '')));
+    const tip = makeTip(el);
+    const g = svg.selectAll('g.bar').data(rows).join('g');
+    g.filter((d) => d.status === 'open').each(function (d) {
+      const store = +d.store_total_sales, del = +d.delivery_sales, gp = Math.round(del * gpPct() / 100), inst = store - del;
+      const gg = d3.select(this), bx = x(d.date), bw = x.bandwidth();
+      gg.append('rect').attr('x', bx).attr('width', bw).attr('y', y(inst)).attr('height', y(0) - y(inst)).style('fill', C.slate);
+      gg.append('rect').attr('x', bx).attr('width', bw).attr('y', y(inst + del - gp)).attr('height', y(inst) - y(inst + del - gp)).style('fill', C.green);
+      gg.append('rect').attr('x', bx).attr('width', bw).attr('y', y(store)).attr('height', y(inst + del - gp) - y(store)).style('fill', C.red);
+    });
+    g.filter((d) => d.status === 'closed').append('text').attr('x', (d) => x(d.date) + x.bandwidth() / 2).attr('y', y(0) - 6)
+      .attr('text-anchor', 'middle').style('font-size', 'var(--cds-font-size-caption)').style('fill', C.red).style('font-weight', 700).text('หยุด');
+    g.append('rect').attr('x', (d) => x(d.date) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent')
+      .on('pointermove', (ev, d) => {
+        const [px, py] = d3.pointer(ev, el);
+        if (d.status !== 'open') { tip.show(thDate(d.date), [['สถานะ', 'ร้านปิด ไม่มีข้อมูลขาย']], px, py); return; }
+        const store = +d.store_total_sales, del = +d.delivery_sales, gp = Math.round(del * gpPct() / 100);
+        tip.show(thDate(d.date), [['ยอดขายทุกช่องทาง', fB(store)], ['หน้าร้าน + ซื้อกลับ', fB(store - del)], ['ยอด Delivery', fB(del)], ['ค่า GP ' + fR(gpPct()), fB(gp)], ['Delivery หลังหัก GP', fB(del - gp)], ['ยอดรวมหลังหัก GP', fB(store - gp)]], px, py);
+      })
+      .on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('daily-table', (tb) => {
+    const r = dash.data('delivery_daily'), t = dash.data('daily_gp');
+    tb.replaceChildren();
+    if (r.status === 'error' || t.status === 'error') { const tr = tb.insertRow(); const c = tr.insertCell(); c.colSpan = 7; c.className = 'gd-err'; c.textContent = 'โหลดข้อมูลไม่สำเร็จ'; return; }
+    if (r.status !== 'ok' || t.status !== 'ok' || !t.data) return;
+    const tm = new Map(t.data.map((x) => [x.date, x]));
+    r.data.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).forEach((d) => {
+      const tr = tb.insertRow(); tr.dataset.key = d.date;
+      tr.insertCell().textContent = thDate(d.date);
+      if (d.status !== 'open') {
+        tr.className = 'gd-closed';
+        const c = tr.insertCell(); c.colSpan = 6; c.style.textAlign = 'left'; c.textContent = 'ร้านปิด (ไม่มีข้อมูลขาย)';
+        return;
+      }
+      const x = tm.get(d.date) || {};
+      tr.insertCell().textContent = fB(+d.store_total_sales);
+      tr.insertCell().textContent = fB(+d.delivery_sales);
+      tr.insertCell().textContent = fP(x.share);
+      const gc = tr.insertCell(); gc.textContent = fB(x.gp); gc.className = 'gd-gp';
+      tr.insertCell().textContent = fB(x.delivery_net);
+      tr.insertCell().textContent = fB(x.store_after_gp);
+    });
+  });
+
+  dash.draw('daily-foot', (tf) => {
+    const k = dash.data('kpi');
+    tf.replaceChildren();
+    if (k.status !== 'ok' || !k.data || !k.data.length) return;
+    const v = k.data[0];
+    const tr = tf.insertRow();
+    tr.insertCell().textContent = `รวม ${v.open_days} วันที่เปิด`;
+    [['store_total', fB], ['delivery', fB], ['share', fP], ['gp', fB], ['delivery_net', fB], ['store_after_gp', fB]].forEach(([f, fmt]) => {
+      const c = tr.insertCell(); c.textContent = fmt(v[f]); c.dataset.source = 'kpi'; c.dataset.field = f; c.dataset.row = '0';
+      if (f === 'gp') c.className = 'gd-gp';
+    });
+  });
+
+  dash.draw('platform-chart', (el) => {
+    const r = dash.data('platforms');
+    if (r.status !== 'ok' || !r.data || !r.data.length) { el.textContent = r.status === 'error' ? 'โหลดข้อมูลไม่สำเร็จ' : '—'; return; }
+    const rows = r.data.slice().sort((a, b) => b.sales - a.sales);
+    const W = el.clientWidth || 320, rowH = 50, m = { t: 4, r: 8, b: 4, l: 86 };
+    const H = m.t + m.b + rows.length * rowH;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', rows.map((d) => `${d.platform} ${fB(d.sales)} บาท ค่า GP ${fB(d.gp)} บาท`).join(', '));
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.sales)]).range([m.l, W - m.r]);
+    const tip = makeTip(el);
+    const g = svg.selectAll('g.r').data(rows).join('g').attr('transform', (d, i) => `translate(0,${m.t + i * rowH})`);
+    g.append('text').attr('x', m.l - 8).attr('y', 14).attr('dy', '0.35em').attr('text-anchor', 'end')
+      .style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--gg-ink)').style('font-weight', 700).text((d) => d.platform);
+    g.append('rect').attr('x', x(0)).attr('y', 4).attr('height', 20).attr('width', (d) => x(d.net) - x(0)).style('fill', C.green);
+    g.append('rect').attr('x', (d) => x(d.net)).attr('y', 4).attr('height', 20).attr('width', (d) => x(d.sales) - x(d.net)).style('fill', C.red);
+    g.append('text').attr('x', x(0)).attr('y', 40).style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--gg-muted)')
+      .style('font-variant-numeric', 'tabular-nums')
+      .text((d) => `ยอด ${fB(d.sales)} (${fP(d.share)}) · GP ${fB(d.gp)} · ร้านได้รับ ${fB(d.net)} บาท`);
+    g.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', rowH).style('fill', 'transparent')
+      .on('pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, el); tip.show(d.platform, [['ยอดขาย', fB(d.sales) + ' บาท'], ['สัดส่วนใน Delivery', fP(d.share)], ['ค่า GP ' + fR(gpPct()), fB(d.gp) + ' บาท'], ['ร้านได้รับ', fB(d.net) + ' บาท']], px, py); })
+      .on('pointerleave', () => tip.hide());
+  });
+</script>
+
+</div>
+</body>
+</html>
